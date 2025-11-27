@@ -1150,14 +1150,40 @@ def run_server(config: Optional[LettaConfig] = None, transport: str = "streamabl
 
 def main():
     """Entry point for the letta-mcp-server-railway command"""
-    run_server()
+    import sys
+    import os
+    
+    # Check if running via stdio (for uvx/npx compatibility)
+    if len(sys.argv) > 1 and "--transport" in sys.argv:
+        transport_idx = sys.argv.index("--transport") + 1
+        if transport_idx < len(sys.argv):
+            transport = sys.argv[transport_idx]
+            if transport == "stdio":
+                run_server(transport="stdio")
+                return
+    
+    # Default to stdio for command line usage
+    if "PORT" not in os.environ:
+        run_server(transport="stdio")
+    else:
+        # Railway deployment mode
+        run_server(transport="streamable-http")
 
 if __name__ == "__main__":
-    # CRITICAL: Use streamable-http for Railway deployment
+    # Support both stdio and streamable-http
+    import sys
     import os
-    server = create_server()
-    server.mcp.run(
-        transport="streamable-http",
-        host="0.0.0.0",
-        port=int(os.getenv("PORT", 8000))
-    )
+    
+    # Check for stdio flag
+    if "--stdio" in sys.argv or ("PORT" not in os.environ and "--http" not in sys.argv):
+        # Use stdio for local/uvx usage
+        server = create_server()
+        server.mcp.run(transport="stdio")
+    else:
+        # Use streamable-http for Railway deployment
+        server = create_server()
+        server.mcp.run(
+            transport="streamable-http",
+            host="0.0.0.0",
+            port=int(os.getenv("PORT", 8000))
+        )

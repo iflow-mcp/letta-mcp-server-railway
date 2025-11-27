@@ -3,7 +3,7 @@ requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "letta-mcp-server-railway"
+name = "iflow-mcp_letta-mcp-server-railway"
 version = "1.0.0"
 description = "Railway HTTP deployment edition of Letta MCP Server - connects AI clients to Letta.ai agents"
 readme = "README.md"
